@@ -1,0 +1,45 @@
+# Reference NodeHealthCheck for Storage Based Remediation (SBR) BlockPerNode.
+#
+# IMPORTANT: watch SBRStorageUnhealthy=True and nothing else. NHC ORs every
+# condition in unhealthyConditions; adding Ready=False or Ready=Unknown would
+# route network-only or API-only failures into SBR even while storage is
+# healthy.
+#
+# Replace the template namespace/name with the StorageBasedRemediationTemplate
+# installed by the SBR operator. Do not add another remediation provider or an
+# escalatingRemediations list for the same node or failure domain: BlockPerNode
+# is supported only where no other remediation provider can act concurrently.
+apiVersion: remediation.medik8s.io/v1alpha1
+kind: NodeHealthCheck
+metadata:
+  name: nhc-sbr-block-per-node
+spec:
+  selector:
+    matchLabels:
+      node-role.kubernetes.io/worker: ""
+      kubernetes.io/os: linux
+
+  # Size this against the storage failure domain, not the whole cluster. A
+  # storage outage can make several nodes unhealthy at once; minHealthy stops
+  # NHC from creating new requests once too few nodes remain healthy.
+  minHealthy: "51%"
+
+  # Optional: delay leaving storm mode until the healthy count is stable for
+  # this long. Inactive when omitted.
+  stormCooldownDuration: 10m
+
+  # Deletion delay after the node no longer matches unhealthyConditions.
+  # 0 requests immediate deletion; a negative value disables NHC's automatic
+  # deletion and requires manual cleanup.
+  healthyDelay: 2m
+
+  unhealthyConditions:
+    - type: SBRStorageUnhealthy
+      status: "True"
+      duration: 30s
+
+  remediationTemplate:
+    apiVersion: storage-based-remediation.medik8s.io/v1alpha1
+    kind: StorageBasedRemediationTemplate
+    name: sbr-block-per-node
+    namespace: sbr-system

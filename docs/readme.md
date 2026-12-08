@@ -4,6 +4,7 @@ Here you find:
 
 - how to [install the NHC operator](./installation.md)
 - how to configure NHC using its [custom resource](./configuration.md)
+- how to configure NHC for [Storage Based Remediation BlockPerNode](./storage-based-remediation.md)
 - the [workflow](./workflow.md) of the controller
 - some [troubleshooting](./troubleshooting.md) guidelines
 - information on how to [contribute](./contributing.md)
